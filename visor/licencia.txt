@@ -1,0 +1,48 @@
+3DENT VISOR
+AVISO LEGAL Y LICENCIA DE USO
+
+© 2026 Cristian Belvedresi. Todos los derechos reservados.
+
+1. TITULARIDAD
+El programa «3DENT Visor» (en adelante, «el Programa»), su código fuente y
+objeto, su diseño, sus pantallas, íconos, textos y documentación son obra de Cristian
+Belvedresi y están protegidos por la Ley 11.723 de Propiedad Intelectual de la República
+Argentina y por los tratados internacionales sobre derecho de autor.
+
+3DENT® y su logo son marcas registradas de Cristian Belvedresi. No se permite usar la
+marca, el nombre ni el logo de 3DENT sin autorización previa y por escrito de su titular.
+
+2. LICENCIA DE USO
+Se concede al usuario una licencia personal, gratuita, no exclusiva e intransferible para
+instalar y usar el Programa con el único fin de ver sus propios archivos (escaneos STL y
+PLY, tomografías DICOM). La licencia no implica venta ni cesión de ningún derecho.
+
+3. PROHIBICIONES
+Salvo autorización previa y por escrito del titular, no se permite:
+- copiar, modificar, adaptar, traducir o crear obras derivadas del Programa o de su código;
+- descompilar, desensamblar o aplicar ingeniería inversa, salvo en lo que la ley lo permita;
+- vender, alquilar, sublicenciar, redistribuir o publicar el Programa o partes de él;
+- quitar o alterar los avisos de derechos de autor, de marca o este aviso legal.
+Que el código fuente sea visible (por ejemplo, en GitHub) no otorga ninguno de estos permisos.
+
+4. PRIVACIDAD
+El Programa abre los archivos solo en la computadora del usuario: no los sube a ningún
+servidor. Únicamente se conecta a internet para buscar actualizaciones del propio Programa
+en GitHub.
+
+5. USO
+El Programa es una herramienta de visualización: no es un dispositivo médico ni reemplaza
+al software del fabricante para el diagnóstico.
+
+6. COMPONENTES DE TERCEROS
+El Programa incluye componentes de código abierto, cada uno con su propia licencia:
+- Three.js (https://threejs.org): licencia MIT, © 2010-2026 los autores de three.js.
+- three-mesh-bvh (https://github.com/gkjohnson/three-mesh-bvh): licencia MIT, © 2018 Garrett Johnson.
+- node-unrar-js (https://github.com/YuJianrong/node-unrar.js): licencia MIT,
+  © 2017 Jianrong Yu. Usa el código de «unrar» de RARLAB (© Alexander Roshal), solo para
+  descomprimir archivos .rar.
+- Tauri (https://tauri.app): licencias MIT / Apache 2.0, © los autores de Tauri.
+- Microsoft Edge WebView2, provisto por Microsoft según sus propios términos.
+
+7. LEY APLICABLE
+Esta licencia se rige por las leyes de la República Argentina.

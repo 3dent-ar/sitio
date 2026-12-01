@@ -1,0 +1,57 @@
+3DENT® CEPH
+AVISO LEGAL Y LICENCIA DE USO
+
+© 2026 Cristian Belvedresi. Todos los derechos reservados.
+
+1. TITULARIDAD
+El programa «3DENT® Ceph» (en adelante, «el Programa»), su código fuente y objeto, su diseño,
+sus pantallas, íconos, textos y documentación son obra de Cristian Belvedresi y están
+protegidos por la Ley 11.723 de Propiedad Intelectual de la República Argentina y por los
+tratados internacionales sobre derecho de autor.
+
+3DENT® y su logo son marcas registradas de Cristian Belvedresi. No se permite usar la
+marca, el nombre ni el logo de 3DENT® sin autorización previa y por escrito de su titular.
+
+2. LICENCIA DE USO
+Se concede al usuario una licencia personal, no exclusiva e intransferible para
+instalar y usar el Programa con el único fin de trazar y analizar sus propias
+telerradiografías. La licencia no implica venta ni cesión de ningún derecho.
+
+3. PROHIBICIONES
+Salvo autorización previa y por escrito del titular, no se permite:
+- copiar, modificar, adaptar, traducir o crear obras derivadas del Programa o de su código;
+- descompilar, desensamblar o aplicar ingeniería inversa, salvo en lo que la ley lo permita;
+- vender, alquilar, sublicenciar, redistribuir o publicar el Programa o partes de él;
+- quitar o alterar los avisos de derechos de autor, de marca o este aviso legal.
+
+4. INTELIGENCIA ARTIFICIAL
+La ubicación automática de puntos usa:
+- CephTrace v4, componente de terceros que se usa sin modificaciones (ver punto 7).
+- El modelo 3DENT® Ceph, desarrollado y entrenado por 3DENT®.
+
+5. DATOS PARA ENTRENAMIENTO
+Todo lo cargado en el Programa (imágenes, trazados y mediciones) se utiliza de manera
+anónima para entrenar y mejorar el modelo de inteligencia artificial de 3DENT®.
+
+6. USO
+El Programa es una herramienta de apoyo al estudio y al trazado cefalométrico: no es un
+dispositivo médico. Las mediciones y conclusiones deben ser verificadas por el profesional.
+
+7. COMPONENTES DE TERCEROS
+El Programa incluye componentes de terceros, cada uno con su propia licencia:
+- CephTrace v4 (https://github.com/sidwiz/cephtrace-research), © 2026 CephTrace LLC
+  (Sidhartha Mohapatra, con la Dra. Pallavi Mohanty): código bajo licencia CC BY-NC 4.0
+  (su README indica MIT) y pesos del modelo bajo licencia Creative Commons BY-NC-SA 4.0.
+  Uso no comercial: se usa sin modificaciones, sin fines comerciales y de forma gratuita.
+  Los métodos tienen solicitudes de patente en EE. UU. para el uso comercial.
+- ONNX Runtime (https://onnxruntime.ai): licencia MIT, © Microsoft.
+- jsPDF y jsPDF-AutoTable: licencia MIT, © sus autores.
+- pdf.js (vista previa de PDF): licencia Apache 2.0, © Mozilla y colaboradores.
+- jpeg-lossless-decoder-js: licencia MIT, © Rii Mango / Michael Martinez y colaboradores.
+- Python, NumPy, SciPy, OpenCV y Pillow (licencias PSF, BSD, Apache 2.0 y HPND), incluidos en
+  el componente de IA, con sus avisos de licencia.
+- Tauri (https://tauri.app): licencias MIT / Apache 2.0, © los autores de Tauri.
+- Microsoft Edge WebView2, provisto por Microsoft según sus propios términos.
+
+8. LEY APLICABLE
+Esta licencia se rige por las leyes de la República Argentina.
