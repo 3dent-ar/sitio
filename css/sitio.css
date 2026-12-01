@@ -4,7 +4,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 .ancho{width:min(1080px,100% - 40px);margin:0 auto}
 
 /* ---------- Bienvenida ---------- */
@@ -28,9 +28,9 @@ img{max-width:100%;display:block}
 
 /* ---------- Página de cada programa ---------- */
 .cabecera{position:sticky;top:0;z-index:10;background:rgba(14,14,14,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.cabecera .ancho{display:flex;align-items:center;gap:18px;height:60px}
+.cabecera .ancho{display:flex;align-items:center;gap:18px;height:68px}
 .cabecera .marca{display:flex;align-items:center;text-decoration:none}
-.cabecera .marca img{height:22px;width:auto}
+.cabecera .marca img{height:34px;width:auto}
 .cabecera nav{display:flex;gap:18px;margin-left:auto;font-size:14px}
 .cabecera nav a{text-decoration:none;color:var(--muted)}
 .cabecera nav a:hover{color:var(--text)}
