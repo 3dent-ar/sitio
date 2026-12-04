@@ -49,20 +49,40 @@
   }
 
   async function publicaciones() {
-    const clave = 'releases:' + repo
+    const clave = 'releases2:' + repo
     try { const c = JSON.parse(sessionStorage.getItem(clave) || 'null'); if (c && Date.now() - c.t < 600000) return c.d } catch (_) {}
     const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { headers: { Accept: 'application/vnd.github+json' } })
     if (!r.ok) throw new Error('GitHub ' + r.status)
-    const d = (await r.json())
+    const todas = await r.json()
+    // versión para Mac: publicación «mac» (prerelease) con el .dmg de nombre fijo
+    const pm = todas.find((x) => x.tag_name === 'mac' && !x.draft)
+    const dmg = pm && (pm.assets || []).find((a) => /\.dmg$/i.test(a.name))
+    const mac = dmg ? { url: dmg.browser_download_url, tam: dmg.size, fecha: dmg.updated_at, v: ((pm.name || '').match(/(\d+\.\d+\.\d+)/) || [])[1] || '' } : null
+    const d = todas
       .filter((x) => !x.draft && !x.prerelease && /^v\d/.test(x.tag_name))
       .map((x) => ({ v: x.tag_name.replace(/^v/, ''), fecha: x.published_at, cuerpo: x.body, url: x.html_url,
         exe: (x.assets || []).find((a) => /-setup\.exe$/i.test(a.name)) || (x.assets || []).find((a) => /\.exe$/i.test(a.name)) || null }))
       .map((x) => ({ ...x, exe: x.exe && { url: x.exe.browser_download_url, tam: x.exe.size, nombre: x.exe.name } }))
-    try { sessionStorage.setItem(clave, JSON.stringify({ t: Date.now(), d })) } catch (_) {}
-    return d
+    const res = { d, mac }
+    try { sessionStorage.setItem(clave, JSON.stringify({ t: Date.now(), d: res })) } catch (_) {}
+    return res
   }
 
-  publicaciones().then((d) => {
+  // Botón de Mac (solo en las páginas que lo tienen y si hay versión para Mac); en una Mac, va primero
+  function ponerMac(mac) {
+    const bm = document.getElementById('descargar-mac'), im = document.getElementById('descarga-info-mac'), pasos = document.getElementById('instalar-mac')
+    if (!bm || !mac) return
+    bm.href = mac.url; bm.hidden = false; if (pasos) pasos.hidden = false
+    if (im) { im.hidden = false; im.textContent = `${mac.v ? 'Versión ' + mac.v + ' · ' : ''}${mb(mac.tam)} · macOS 10.15 o más nuevo (Intel y Apple)` }
+    if (/Mac/i.test(navigator.platform || navigator.userAgent) && boton) {
+      const caja = boton.parentNode
+      caja.insertBefore(im || bm, caja.firstChild); caja.insertBefore(bm, caja.firstChild)
+      bm.classList.remove('secundario'); boton.classList.add('secundario')
+    }
+  }
+
+  publicaciones().then(({ d, mac }) => {
+    ponerMac(mac)
     const ultima = d.find((x) => x.exe) || d[0]
     if (ultima && boton) {
       boton.href = ultima.exe ? ultima.exe.url : ultima.url

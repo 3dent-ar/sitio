@@ -52,6 +52,9 @@ img{max-width:100%;height:auto;display:block}
 .boton:hover{background:#DADADA}
 .boton svg{width:20px;height:20px;fill:currentColor}
 .boton[aria-disabled=true]{opacity:.6;pointer-events:none}
+.boton.secundario{background:transparent;color:inherit;border:1px solid var(--muted);margin-top:6px}
+.boton.secundario:hover{background:rgba(255,255,255,.08)}
+[hidden]{display:none!important}
 .descarga small{color:var(--muted);font-size:13px}
 .etiquetas{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .etiquetas span{font-size:12px;color:#CFCFCF;border:1px solid var(--line);border-radius:999px;padding:3px 10px}

@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3DENT® Visor para Windows</title>
-<meta name="description" content="Visor de escaneos intraorales (STL y PLY) y de tomografías (DICOM) para Windows, con medición, planificación y creación de modelos para imprimir.">
+<title>3DENT® Visor para Windows y Mac</title>
+<meta name="description" content="Visor de escaneos intraorales (STL y PLY) y de tomografías (DICOM) para Windows y Mac, con medición, planificación y creación de modelos para imprimir.">
 <meta name="copyright" content="© 2026 3DENT®. Todos los derechos reservados.">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -20,11 +20,13 @@
   <main>
     <section class="portada"><div class="ancho">
       <div>
-        <div class="titulo"><img src="/img/visor.svg" alt=""><h1>3DENT® Visor<br>para Windows</h1></div>
+        <div class="titulo"><img src="/img/visor.svg" alt=""><h1>3DENT® Visor<br>para Windows y Mac</h1></div>
         <p class="bajada">Visor 3D de escaneos intraorales (STL y PLY) y visor de tomografías (DICOM), con herramientas de medición, planificación y creación de modelos para imprimir.</p>
         <div class="descarga">
           <a class="boton" id="descargar" href="https://github.com/3dent-ar/3dent-visor-descargas/releases/latest" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg><span class="texto">Buscando la última versión…</span></a>
           <small id="descarga-info">Windows 10 y 11 (64 bits)</small>
+          <a class="boton secundario" id="descargar-mac" href="https://github.com/3dent-ar/3dent-visor-descargas/releases/download/mac/3DENT-Visor-Mac.dmg" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg><span class="texto">Descargar para Mac</span></a>
+          <small id="descarga-info-mac" hidden>macOS 10.15 o más nuevo (Intel y Apple)</small>
           <div class="etiquetas"><span>Se actualiza solo</span><span>Funciona sin internet</span></div>
         </div>
       </div>
@@ -62,6 +64,15 @@
         <li><p>Seguí los pasos del instalador. Al terminar, el programa queda en el menú Inicio y los archivos .stl, .ply y .dcm se abren con él.</p></li>
         <li><p>Listo. <b>Se actualiza solo:</b> cuando hay una versión nueva, se descarga y te ofrece instalarla al abrirlo.</p></li>
       </ol>
+      <div id="instalar-mac" hidden>
+        <h3>En Mac</h3>
+        <ol class="pasos">
+          <li><p>Tocá <b>«Descargar para Mac»</b>, arriba en esta página. Se baja el archivo <b>3DENT-Visor-Mac.dmg</b>.</p></li>
+          <li><p>Abrilo y arrastrá <b>3DENT Visor</b> a la carpeta <b>Aplicaciones</b>.</p></li>
+          <li><p>La primera vez, macOS avisa que no puede verificar el desarrollador: tocá «Aceptar», andá a <b>Ajustes del Sistema → Privacidad y seguridad</b> y tocá <b>«Abrir igualmente»</b> (en versiones anteriores de macOS: clic derecho sobre el programa → «Abrir»). Aparece porque el programa todavía no tiene la firma de Apple.</p></li>
+          <li><p>Listo. Se actualiza solo cuando hay una versión nueva para Mac.</p></li>
+        </ol>
+      </div>
     </div></section>
 
     <section class="bloque" id="uso"><div class="ancho">
