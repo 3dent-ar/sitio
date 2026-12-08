@@ -51,9 +51,17 @@
   async function publicaciones() {
     const clave = 'releases2:' + repo
     try { const c = JSON.parse(sessionStorage.getItem(clave) || 'null'); if (c && Date.now() - c.t < 600000) return c.d } catch (_) {}
-    const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { headers: { Accept: 'application/vnd.github+json' } })
-    if (!r.ok) throw new Error('GitHub ' + r.status)
-    const todas = await r.json()
+    // Primero el servidor del sitio (guarda la respuesta unos minutos); si falla, GitHub directo
+    let todas
+    try {
+      const r = await fetch(`/api/versiones?repo=${encodeURIComponent(repo)}`)
+      if (!r.ok) throw new Error('sitio ' + r.status)
+      todas = await r.json()
+    } catch (_) {
+      const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { headers: { Accept: 'application/vnd.github+json' } })
+      if (!r.ok) throw new Error('GitHub ' + r.status)
+      todas = await r.json()
+    }
     // versión para Mac: publicación «mac» (prerelease) con el .dmg de nombre fijo
     const pm = todas.find((x) => x.tag_name === 'mac' && !x.draft)
     const dmg = pm && (pm.assets || []).find((a) => /\.dmg$/i.test(a.name))
@@ -99,6 +107,8 @@
     }
   }).catch(() => {
     // Sin conexión con GitHub: el botón lleva a la última publicación y el historial, a la lista completa
+    const bm = document.getElementById('descargar-mac'), pasos = document.getElementById('instalar-mac')
+    if (bm) { bm.hidden = false; if (pasos) pasos.hidden = false }
     if (boton) { boton.href = paginaReleases + '/latest'; boton.removeAttribute('aria-disabled'); boton.querySelector('.texto').textContent = 'Descargar para Windows' }
     if (info) info.textContent = 'Windows 10 y 11 (64 bits). Bajá el archivo terminado en «-setup.exe».'
     if (lista) lista.innerHTML = `<p class="nota">No se pudo cargar el historial. Podés verlo en <a href="${paginaReleases}" rel="noopener">GitHub</a>.</p>`
