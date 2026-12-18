@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
+/studio/licencia.txt
+  Content-Type: text/plain; charset=utf-8
+
+/ceph/licencia.txt
+  Content-Type: text/plain; charset=utf-8
