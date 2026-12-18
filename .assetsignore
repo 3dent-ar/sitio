@@ -1,0 +1,10 @@
+wrangler.jsonc
+.assetsignore
+.gitignore
+.git
+node_modules
+src
+api
+vercel.json
+CLAUDE.md
+README.md
