@@ -2,6 +2,10 @@
 // Worker del sitio: responde /api/versiones y todo lo demás lo sirven los archivos estáticos.
 // /api/versiones?repo=3dent-ar/...: lee las publicaciones de un repo de descargas (cada 5 min para todos los visitantes),
 // así la página no depende del límite de pedidos de GitHub de cada visitante.
+// /api/licencia y el panel de equipos de 3DENT® Studio: licencias.js y panel.js.
+import { licencia } from './licencias.js'
+import { esPanel, panel } from './panel.js'
+
 const REPOS = ['3dent-ar/3dent-visor-descargas', '3dent-ar/3dent-ceph-descargas']
 
 const json = (cuerpo, status, extra = {}) =>
@@ -31,6 +35,8 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url)
     if (pathname === '/api/versiones' && request.method === 'GET') return versiones(request, env)
+    if (pathname === '/api/licencia' && request.method === 'POST') return licencia(request, env)
+    if (await esPanel(pathname, env)) return panel(request, env)
     return env.ASSETS.fetch(request)
   }
 }

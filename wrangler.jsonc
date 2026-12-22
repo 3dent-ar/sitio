@@ -6,5 +6,8 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "d1_databases": [
+    { "binding": "LICENCIAS", "database_name": "studio-licencias", "database_id": "b9161ecd-8169-44f9-b9a3-b59021e311bc" }
+  ]
 }
