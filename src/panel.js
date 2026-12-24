@@ -1,5 +1,5 @@
 // © 2026 3DENT®. Todos los derechos reservados.
-// Panel de equipos de 3DENT® Studio y 3DENT® Ceph: aprobar, bloquear y anotar de quién es cada uno.
+// Panel de equipos de 3DENT® Studio y 3DENT® Ceph: aprobar, bloquear, eliminar y anotar de quién es cada uno.
 // La dirección y la clave NO están en este código (el repositorio es público): son los secretos PANEL_RUTA y PANEL_CLAVE del
 // Worker en Cloudflare. Sin los dos, el panel no existe (404). Cambiar la clave cierra las sesiones abiertas.
 import { PROGRAMAS, PRUEBA, ahora, anotar, b64, claves, contar, json, origenDe, preparar, restaDe } from './licencias.js'
@@ -62,14 +62,17 @@ export async function panel(request, env) {
   if (!await conSesion(request, env)) return json({ error: 'sesión' }, 401)
 
   if (accion === 'equipos' && request.method === 'GET') {
-    const { results } = await env.LICENCIAS.prepare('SELECT hw, programa, codigo, estado, nombre, nota, pc, version, usado, alta, visto, cambio, usuario, comenzo, pidio FROM equipos ORDER BY alta DESC').all()
+    const { results } = await env.LICENCIAS.prepare('SELECT hw, programa, codigo, estado, nombre, nota, pc, version, usado, alta, visto, cambio, usuario, comenzo, pidio, reclamo FROM equipos ORDER BY alta DESC').all()
     return json({ equipos: results.map((e) => ({ ...e, resta: restaDe(e), total: PRUEBA })) })
   }
   if (accion === 'equipo' && request.method === 'POST') {
     const d = await request.json().catch(() => null)
     if (typeof d?.hw !== 'string' || typeof d.programa !== 'string') return json({ error: 'pedido' }, 400)
     let r = null
-    if (Object.hasOwn(ESTADOS, d.accion ?? '')) r = await env.LICENCIAS.prepare('UPDATE equipos SET estado = ?, cambio = ? WHERE hw = ? AND programa = ?').bind(ESTADOS[d.accion], ahora(), d.hw, d.programa).run()
+    // al bloquear se borra el pedido anterior: cada bloqueo permite pedir una vez
+    if (Object.hasOwn(ESTADOS, d.accion ?? '')) r = await env.LICENCIAS.prepare(`UPDATE equipos SET estado = ?, cambio = ?${d.accion === 'bloquear' ? ', reclamo = NULL' : ''} WHERE hw = ? AND programa = ?`).bind(ESTADOS[d.accion], ahora(), d.hw, d.programa).run()
+    // si vuelve a conectarse entra como equipo nuevo, con otro código y la prueba entera
+    else if (d.accion === 'eliminar') r = await env.LICENCIAS.prepare('DELETE FROM equipos WHERE hw = ? AND programa = ?').bind(d.hw, d.programa).run()
     else if (typeof d.nombre === 'string') r = await env.LICENCIAS.prepare('UPDATE equipos SET nombre = ? WHERE hw = ? AND programa = ?').bind(d.nombre.trim().slice(0, 80), d.hw, d.programa).run()
     else if (typeof d.nota === 'string') r = await env.LICENCIAS.prepare('UPDATE equipos SET nota = ? WHERE hw = ? AND programa = ?').bind(d.nota.trim().slice(0, 500), d.hw, d.programa).run()
     if (!r) return json({ error: 'pedido' }, 400)
@@ -190,11 +193,13 @@ nav button[aria-pressed=true]{background:#ECECEC;border-color:#ECECEC;color:#0E0
     i.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') i.blur() })
     return i
   }
+  const HECHO = { autorizar: 'Equipo autorizado', bloquear: 'Equipo bloqueado', eliminar: 'Equipo eliminado' }
   function boton(e, accion, texto, principal) {
     const b = el('button', { type: 'button', textContent: texto, className: principal ? 'principal' : '' })
     b.addEventListener('click', async () => {
+      if (accion === 'eliminar' && !confirm('¿Eliminar el equipo ' + e.codigo + ' de ' + programas[e.programa] + '? Se borran su nombre y su nota. Si vuelve a conectarse, entra como equipo nuevo, con la prueba entera.')) return
       b.disabled = true
-      try { await pedir('equipo', { hw: e.hw, programa: e.programa, accion }); await traer(true); avisar(accion === 'bloquear' ? 'Equipo bloqueado' : 'Equipo autorizado') } catch (x) { avisar(x.message); b.disabled = false }
+      try { await pedir('equipo', { hw: e.hw, programa: e.programa, accion }); await traer(true); avisar(HECHO[accion]) } catch (x) { avisar(x.message); b.disabled = false }
     })
     return b
   }
@@ -205,9 +210,10 @@ nav button[aria-pressed=true]{background:#ECECEC;border-color:#ECECEC;color:#0E0
       b.addEventListener('click', () => { solapa = id; pintar() })
       return b
     }))
-    // en Pendientes, primero los que pidieron la activación
+    // en Pendientes y en Bloqueados, primero los que mandaron un pedido
     const lista = equipos.filter((e) => e.estado === solapa)
-    if (solapa === 'pendiente') lista.sort((a, b) => (b.pidio || 0) - (a.pidio || 0))
+    const pedido = (e) => (e.estado === 'pendiente' ? e.pidio : e.estado === 'bloqueado' ? e.reclamo : null) || 0
+    lista.sort((a, b) => pedido(b) - pedido(a))
     $('lista').replaceChildren(...lista.map((e) => {
       const uso = 'Último uso: ' + cuando(e.visto)
       const datos = e.estado === 'pendiente'
@@ -216,10 +222,11 @@ nav button[aria-pressed=true]{background:#ECECEC;border-color:#ECECEC;color:#0E0
       const acciones = el('div', { className: 'acciones' })
       if (e.estado !== 'autorizado') acciones.append(boton(e, 'autorizar', e.estado === 'bloqueado' ? 'Desbloquear' : 'Autorizar', true))
       if (e.estado !== 'bloqueado') acciones.append(boton(e, 'bloquear', 'Bloquear', false))
+      acciones.append(boton(e, 'eliminar', 'Eliminar', false))
       return el('section', { className: 'equipo' },
         el('div', { className: 'quien' }, el('b', { className: 'codigo', textContent: e.codigo }), el('span', { className: 'programa', textContent: programas[e.programa] })),
         el('div', { className: 'campos' }, ...(e.usuario ? [el('b', { className: 'usuario', textContent: e.usuario })] : []),
-          ...(e.estado === 'pendiente' && e.pidio ? [el('span', { className: 'pedido', textContent: 'Pidió activación ' + cuando(e.pidio) })] : []), campo(e, 'nombre', 'Nombre', 'Nombre del equipo', 80), campo(e, 'nota', 'Nota', 'Nota (por ejemplo, quién lo usa)', 500),
+          ...(pedido(e) ? [el('span', { className: 'pedido', textContent: (e.estado === 'bloqueado' ? 'Pidió autorización ' : 'Pidió activación ') + cuando(pedido(e)) })] : []), campo(e, 'nombre', 'Nombre', 'Nombre del equipo', 80), campo(e, 'nota', 'Nota', 'Nota (por ejemplo, quién lo usa)', 500),
           el('span', { className: 'gris', textContent: [e.pc, corto(e.hw), e.version && 'versión ' + e.version].filter(Boolean).join(' · ') })),
         el('div', { className: 'datos' }, ...datos.map((t, i) => el('span', { textContent: t, className: i ? 'gris' : '' }))),
         acciones)

@@ -6,6 +6,7 @@
 // el programa abierto (lo que pasó desde el aviso anterior, con un tope por si la computadora estuvo suspendida).
 // Los programas nuevos mandan `v: 2`: la prueba no arranca (estado «nueva») hasta `accion: 'comenzar'` con el nombre de la
 // persona, y `accion: 'pedir'` anota el pedido de activación y avisa por mail (una vez por hora por equipo, como mucho).
+// Un equipo bloqueado puede pedir autorización una sola vez por bloqueo (`reclamo`; el panel lo borra al bloquear).
 // Los programas anteriores no mandan `v` y siguen como antes: la prueba arranca sola.
 // La respuesta va firmada (Ed25519) con el número al azar `n` del pedido; el programa la comprueba con la clave pública y
 // guarda la de «autorizado» para abrir sin internet. El par de claves se arma solo la primera vez y la privada queda en la base.
@@ -38,11 +39,12 @@ export function preparar(env) {
   return lista
 }
 
-// Columnas agregadas después: la persona, cuándo comenzó la prueba, cuándo pidió la activación y cuándo salió el último aviso
+// Columnas agregadas después: la persona, cuándo comenzó la prueba, cuándo pidió la activación, cuándo salió el último aviso
+// y cuándo pidió autorización estando bloqueado
 async function sumarColumnas(env) {
   const { results } = await env.LICENCIAS.prepare("SELECT name FROM pragma_table_info('equipos')").all()
   const hay = new Set(results.map((c) => c.name))
-  for (const [nombre, tipo] of [['usuario', "TEXT NOT NULL DEFAULT ''"], ['comenzo', 'INTEGER'], ['pidio', 'INTEGER'], ['avisado', 'INTEGER']]) {
+  for (const [nombre, tipo] of [['usuario', "TEXT NOT NULL DEFAULT ''"], ['comenzo', 'INTEGER'], ['pidio', 'INTEGER'], ['avisado', 'INTEGER'], ['reclamo', 'INTEGER']]) {
     if (hay.has(nombre)) continue
     // otra copia del Worker puede haberla agregado recién
     await env.LICENCIAS.prepare(`ALTER TABLE equipos ADD COLUMN ${nombre} ${tipo}`).run().catch((e) => { if (!/duplicate column/i.test(String(e))) throw e })
@@ -54,12 +56,13 @@ const hhmm = (s) => { const m = Math.ceil(s / 60); return `${String(Math.floor(m
 // Si el mail falla, el pedido igual queda anotado y se ve en el panel
 async function avisar(env, e) {
   if (!env.CORREO) return false
+  const bloqueado = e.estado === 'bloqueado'
   const prueba = restaDe(e) === 0 ? 'terminada' : e.comenzo || e.usado ? `quedan ${hhmm(restaDe(e))} hs` : 'sin comenzar'
   try {
     await env.CORREO.send({
       from: AVISOS.de, to: AVISOS.para,
-      subject: `Pedido de activación · ${e.codigo} · ${e.usuario}`,
-      text: [`Nombre: ${e.usuario}`, `Programa: ${PROGRAMAS[e.programa]}`, `Código: ${e.codigo}`, `Equipo: ${e.pc || '(sin nombre)'}`, `Prueba: ${prueba}`, '', 'Autorizalo desde el panel de equipos.'].join('\n')
+      subject: `${bloqueado ? 'Pedido de un equipo bloqueado' : 'Pedido de activación'} · ${e.codigo} · ${e.usuario}`,
+      text: [`Nombre: ${e.usuario}`, `Programa: ${PROGRAMAS[e.programa]}`, `Código: ${e.codigo}`, `Equipo: ${e.pc || '(sin nombre)'}`, bloqueado ? 'Estado: bloqueado' : `Prueba: ${prueba}`, '', 'Autorizalo desde el panel de equipos.'].join('\n')
     })
     return true
   } catch (x) {
@@ -140,9 +143,17 @@ export async function licencia(request, env) {
     }
     await env.LICENCIAS.prepare('UPDATE equipos SET usuario = ?, comenzo = ?, pidio = ? WHERE hw = ? AND programa = ?').bind(e.usuario, e.comenzo ?? null, e.pidio ?? null, hw, programa).run()
   }
+  if (accion === 'pedir' && e.estado === 'bloqueado' && !e.reclamo) {
+    if (usuario) e.usuario = usuario
+    if (!e.usuario) return json({ error: 'falta el nombre' }, 400)
+    // la condición está en la consulta para que dos pedidos juntos no manden dos mails
+    const r = await env.LICENCIAS.prepare("UPDATE equipos SET usuario = ?, reclamo = ? WHERE hw = ? AND programa = ? AND estado = 'bloqueado' AND reclamo IS NULL").bind(e.usuario, t, hw, programa).run()
+    e.reclamo = t
+    if (r.meta.changes) await avisar(env, e)
+  }
   const resta = restaDe(e)
   const estado = e.estado !== 'pendiente' ? e.estado : resta === 0 ? 'terminada' : nuevo && !e.comenzo ? 'nueva' : 'prueba'
-  const doc = JSON.stringify({ hw, n, programa, estado, codigo: e.codigo, resta, t, pidio: !!e.pidio, conNombre: !!e.usuario })
+  const doc = JSON.stringify({ hw, n, programa, estado, codigo: e.codigo, resta, t, pidio: !!(e.estado === 'bloqueado' ? e.reclamo : e.pidio), conNombre: !!e.usuario })
   const { privada } = await claves(env)
   const clave = await crypto.subtle.importKey('pkcs8', deB64(privada), 'Ed25519', false, ['sign'])
   return json({ doc, firma: b64(await crypto.subtle.sign('Ed25519', clave, new TextEncoder().encode(doc))) })
