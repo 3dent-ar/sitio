@@ -2,7 +2,7 @@
 // Panel de equipos de 3DENT® Studio y 3DENT® Ceph: aprobar, bloquear y anotar de quién es cada uno.
 // La dirección y la clave NO están en este código (el repositorio es público): son los secretos PANEL_RUTA y PANEL_CLAVE del
 // Worker en Cloudflare. Sin los dos, el panel no existe (404). Cambiar la clave cierra las sesiones abiertas.
-import { PROGRAMAS, PRUEBA, ahora, anotar, b64, claves, contar, json, origenDe, preparar } from './licencias.js'
+import { PROGRAMAS, PRUEBA, ahora, anotar, b64, claves, contar, json, origenDe, preparar, restaDe } from './licencias.js'
 
 const SESION = 30 * 86400
 const ESTADOS = { autorizar: 'autorizado', bloquear: 'bloqueado' }
@@ -62,8 +62,8 @@ export async function panel(request, env) {
   if (!await conSesion(request, env)) return json({ error: 'sesión' }, 401)
 
   if (accion === 'equipos' && request.method === 'GET') {
-    const { results } = await env.LICENCIAS.prepare('SELECT hw, programa, codigo, estado, nombre, nota, pc, version, usado, alta, visto, cambio FROM equipos ORDER BY alta DESC').all()
-    return json({ equipos: results.map((e) => ({ ...e, resta: PRUEBA - e.usado })) })
+    const { results } = await env.LICENCIAS.prepare('SELECT hw, programa, codigo, estado, nombre, nota, pc, version, usado, alta, visto, cambio, usuario, comenzo, pidio FROM equipos ORDER BY alta DESC').all()
+    return json({ equipos: results.map((e) => ({ ...e, resta: restaDe(e), total: PRUEBA })) })
   }
   if (accion === 'equipo' && request.method === 'POST') {
     const d = await request.json().catch(() => null)
@@ -130,6 +130,8 @@ nav button[aria-pressed=true]{background:#ECECEC;border-color:#ECECEC;color:#0E0
 .programa{padding:3px 9px;border:1px solid #6B6B6B;border-radius:7px;font-size:13px;font-weight:600;white-space:nowrap}
 .codigo{font-size:28px;line-height:1;letter-spacing:.08em}
 .campos{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.usuario{font-size:17px;overflow-wrap:anywhere}
+.pedido{align-self:flex-start;padding:2px 9px;border-radius:7px;background:#ECECEC;color:#0E0E0E;font-size:13px;font-weight:700}
 .gris{color:#A3A3A3;font-size:13px;overflow-wrap:anywhere}
 .datos{flex:1 1 180px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .acciones{display:flex;flex-wrap:wrap;gap:8px}
@@ -203,18 +205,21 @@ nav button[aria-pressed=true]{background:#ECECEC;border-color:#ECECEC;color:#0E0
       b.addEventListener('click', () => { solapa = id; pintar() })
       return b
     }))
+    // en Pendientes, primero los que pidieron la activación
     const lista = equipos.filter((e) => e.estado === solapa)
+    if (solapa === 'pendiente') lista.sort((a, b) => (b.pidio || 0) - (a.pidio || 0))
     $('lista').replaceChildren(...lista.map((e) => {
       const uso = 'Último uso: ' + cuando(e.visto)
       const datos = e.estado === 'pendiente'
-        ? [e.resta > 0 ? 'Quedan ' + hhmm(e.resta) + ' hs de prueba' : 'Prueba terminada', 'Primera vez: ' + cuando(e.alta), uso]
+        ? [e.resta === 0 ? 'Prueba terminada' : e.comenzo || e.resta < e.total ? 'Quedan ' + hhmm(e.resta) + ' hs de prueba' : 'Sin comenzar la prueba', 'Primera vez: ' + cuando(e.alta), uso]
         : [uso, (e.estado === 'bloqueado' ? 'Bloqueado: ' : 'Autorizado: ') + cuando(e.cambio || e.alta)]
       const acciones = el('div', { className: 'acciones' })
       if (e.estado !== 'autorizado') acciones.append(boton(e, 'autorizar', e.estado === 'bloqueado' ? 'Desbloquear' : 'Autorizar', true))
       if (e.estado !== 'bloqueado') acciones.append(boton(e, 'bloquear', 'Bloquear', false))
       return el('section', { className: 'equipo' },
         el('div', { className: 'quien' }, el('b', { className: 'codigo', textContent: e.codigo }), el('span', { className: 'programa', textContent: programas[e.programa] })),
-        el('div', { className: 'campos' }, campo(e, 'nombre', 'Nombre', 'Nombre del equipo', 80), campo(e, 'nota', 'Nota', 'Nota (por ejemplo, quién lo usa)', 500),
+        el('div', { className: 'campos' }, ...(e.usuario ? [el('b', { className: 'usuario', textContent: e.usuario })] : []),
+          ...(e.estado === 'pendiente' && e.pidio ? [el('span', { className: 'pedido', textContent: 'Pidió activación ' + cuando(e.pidio) })] : []), campo(e, 'nombre', 'Nombre', 'Nombre del equipo', 80), campo(e, 'nota', 'Nota', 'Nota (por ejemplo, quién lo usa)', 500),
           el('span', { className: 'gris', textContent: [e.pc, corto(e.hw), e.version && 'versión ' + e.version].filter(Boolean).join(' · ') })),
         el('div', { className: 'datos' }, ...datos.map((t, i) => el('span', { textContent: t, className: i ? 'gris' : '' }))),
         acciones)

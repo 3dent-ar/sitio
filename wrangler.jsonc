@@ -7,6 +7,9 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  "send_email": [
+    { "name": "CORREO", "destination_address": "3dent.ar@gmail.com" }
+  ],
   "d1_databases": [
     { "binding": "LICENCIAS", "database_name": "studio-licencias", "database_id": "b9161ecd-8169-44f9-b9a3-b59021e311bc" }
   ]
